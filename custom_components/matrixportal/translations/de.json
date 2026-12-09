@@ -89,7 +89,15 @@
           "labyrinth": "Labyrinth",
           "wetter": "Wetter (passend zu HA)",
           "solar": "Solar (folgt der Leistung)",
+          "album": "Album (Cover-Farben)",
           "wechselnd": "Wechselnd"
+        }
+      },
+      "music": {
+        "name": "Musik-Anzeige",
+        "state": {
+          "aus": "Aus",
+          "bei_wiedergabe": "Bei Wiedergabe"
         }
       },
       "saver": {

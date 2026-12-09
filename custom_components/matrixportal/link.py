@@ -4,7 +4,8 @@ HA connects to the display (ws://<display>:81/). The display says hello with its
 configuration and revision. HA pairs it (first contact) or proves the pairing key, sends the
 configuration if the display's one is outdated, then "welcome" and the states of the entities it
 shows. From then on HA relays state changes, answers calendar requests and sends commands; the
-display reports its status (on, brightness, design ...).
+display reports its status (on, brightness, design ...). With a media player configured, HA also
+sends the album cover, scaled for the display, whenever it changes.
 """
 
 from __future__ import annotations
@@ -32,6 +33,7 @@ from homeassistant.helpers.json import json_dumps
 from homeassistant.util import slugify
 import voluptuous as vol
 
+from .album import async_media_image, cover_key, media_extra, render_cover
 from .const import (
     CONF_LINK_KEY,
     CONF_PAIR_PASSWORD,
@@ -175,6 +177,7 @@ class DisplayLink:
         self._forecast: dict[str, Any] = {}
         self._forecast_at = 0.0
         self._warned: set[str] = set()
+        self._cover_key: str | None = None  # cover the display has (or gets right now)
 
     # ── Status ──
 
@@ -364,6 +367,9 @@ class DisplayLink:
             self._send({"type": "event", "event": {"a": states}})
             self._unsubs.append(async_track_state_change_event(self.hass, self._watch, self._on_state))
         self._set_connected(True)
+        self._cover_key = None
+        if config.get("media"):
+            self._check_cover(config["media"], self.hass.states.get(config["media"]))
         if config.get("weather"):
             # after connected: the task may run to its end right away (eager start)
             self._unsubs.append(async_track_time_interval(self.hass, self._forecast_tick, FORECAST_EVERY))
@@ -400,7 +406,11 @@ class DisplayLink:
 
     def _payload(self, entity_id: str, state: State | None) -> dict[str, Any]:
         config = self.store.config(self.device_id) if self.store.has(self.device_id) else {}
-        extra = self._forecast if entity_id == config.get("weather") else None
+        extra = None
+        if entity_id == config.get("weather"):
+            extra = self._forecast
+        elif entity_id == config.get("media") and state is not None:
+            extra = media_extra(state)
         return state_payload(state, extra)
 
     @callback
@@ -411,6 +421,31 @@ class DisplayLink:
         config = self.store.config(self.device_id)
         if entity_id == config.get("weather") and time.monotonic() - self._forecast_at > FORECAST_MIN_GAP:
             self.entry.async_create_task(self.hass, self._refresh_forecast(entity_id))
+        if entity_id == config.get("media"):
+            self._check_cover(entity_id, new_state)
+
+    @callback
+    def _check_cover(self, entity_id: str, state: State | None) -> None:
+        """Sends the cover when it changed (new track, other album), an empty one when there is none."""
+        key = cover_key(state)
+        if key == self._cover_key:
+            return
+        self._cover_key = key
+        self.entry.async_create_task(self.hass, self._send_cover(entity_id, key))
+
+    async def _send_cover(self, entity_id: str, key: str | None) -> None:
+        message: dict[str, Any] = {"type": "cover", "entity": entity_id, "rgb565": "", "palette": []}
+        if key is not None:
+            try:
+                data = await async_media_image(self.hass, entity_id)
+                if data:
+                    pixels, palette = await self.hass.async_add_executor_job(render_cover, data)
+                    message.update(rgb565=pixels, palette=palette)
+            except (HomeAssistantError, aiohttp.ClientError, TimeoutError, OSError, ValueError) as err:
+                _LOGGER.debug("%s: no cover for %s: %s", self.name, entity_id, err)
+        if key != self._cover_key or not self.connected:
+            return  # meanwhile the next track came, or the display went away
+        self._send(message)
 
     @callback
     def _forecast_tick(self, _now: Any) -> None:

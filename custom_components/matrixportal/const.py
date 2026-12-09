@@ -18,7 +18,16 @@ CONF_LINK_KEY = "link_key"
 CONF_PAIR_PASSWORD = "pair_password"
 
 # Attributes the display uses. Everything else stays in HA.
-FORWARDED_ATTRIBUTES = ("unit_of_measurement", "current_temperature", "hvac_action", "temperature")
+FORWARDED_ATTRIBUTES = (
+    "unit_of_measurement",
+    "current_temperature",
+    "hvac_action",
+    "temperature",
+    "media_title",
+    "media_artist",
+    "media_duration",
+    "media_position",
+)
 
 # Runtime settings of the display (entities, "set" message), same names as in the firmware.
 DESIGNS = ("klassisch", "kompakt", "fokus")
@@ -53,9 +62,12 @@ EFFECTS = (
     "labyrinth",
     "wetter",
     "solar",
+    "album",
     "wechselnd",
 )
 SAVER_MODES = ("aus", "zeitfenster", "keine_termine", "beides")
+# Music view (cover, title, progress) while the media player plays
+MUSIC_MODES = ("aus", "bei_wiedergabe")
 COMMANDS = ("restart", "pacman", "week", "week_off", "identify", "refresh", "doorbell", "doorbell_off")
 
 PASSWORD_LENGTH = 16
@@ -78,6 +90,9 @@ DEFAULT_CONFIG = {
     "weather": "",
     "calendars": [],
     "work_calendar": "",
+    "media": "",
+    "printer": "",
+    "printer_progress": "",
     "info": [],
     "blockers": "Blocker,Block,Fokus,Focus",
     "tz": "",

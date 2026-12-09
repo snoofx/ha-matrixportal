@@ -64,6 +64,9 @@ def clean_config(config: Any) -> dict[str, Any]:
     out["room"] = _entity(config.get("room"), "room", ("sensor", "climate"))
     out["weather"] = _entity(config.get("weather"), "weather", ("weather",))
     out["work_calendar"] = _entity(config.get("work_calendar"), "work_calendar", ("calendar",))
+    out["media"] = _entity(config.get("media"), "media", ("media_player",))
+    out["printer"] = _entity(config.get("printer"), "printer", ("sensor",))
+    out["printer_progress"] = _entity(config.get("printer_progress"), "printer_progress", ("sensor",))
     calendars = config.get("calendars") or []
     if not isinstance(calendars, list):
         raise ConfigError("calendars: list expected")
@@ -101,7 +104,7 @@ def config_revision(config: dict[str, Any]) -> str:
 
 def watched_entities(config: dict[str, Any]) -> list[str]:
     """Entities whose states the display shows (same order as watchList() in the firmware)."""
-    found = [config.get(k) for k in ("solar", "office", "room", "weather")]
+    found = [config.get(k) for k in ("solar", "office", "room", "weather", "media", "printer", "printer_progress")]
     found += [item["entity"] for item in config.get("info", [])]
     return list(dict.fromkeys(e for e in found if e))
 

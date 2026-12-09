@@ -42,7 +42,8 @@ const DESIGN_LABEL = {klassisch: 'Klassisch', kompakt: 'Kompakt', fokus: 'Fokus'
 const HEADER_LABEL = {datum: 'Datum', entities: 'Entities statt Datum', wechselnd: 'Wechselnd'};
 const VIEW_LABEL = {dashboard: 'Dashboard', effekt: 'Effekt', effekt_tage: 'Effekt + Wochentage',
   effekt_laufband: 'Effekt + Laufband', effekt_liste: 'Effekt + Entities'};
-const EFFECT_LABEL = {plasma: 'Plasma', feuer: 'Feuer', regen: 'Zeichenregen', sterne: 'Sterne', polarlicht: 'Polarlicht', lava: 'Lava', leben: 'Leben', ozean: 'Ozean', glut: 'Kaminglut', gluehwuermchen: 'Glühwürmchen', schnee: 'Schneefall', feuerwerk: 'Feuerwerk', tunnel: 'Tunnel', regenbogen: 'Regenbogen-Wellen', kaleidoskop: 'Kaleidoskop', aquarium: 'Aquarium', lavalampe: 'Lavalampe', baelle: 'Bälle', sanduhr: 'Sanduhr', gewitter: 'Gewitter', labyrinth: 'Labyrinth', wetter: 'Wetter (passend zu HA)', solar: 'Solar (folgt der Leistung)', wechselnd: 'Wechselnd'};
+const EFFECT_LABEL = {plasma: 'Plasma', feuer: 'Feuer', regen: 'Zeichenregen', sterne: 'Sterne', polarlicht: 'Polarlicht', lava: 'Lava', leben: 'Leben', ozean: 'Ozean', glut: 'Kaminglut', gluehwuermchen: 'Glühwürmchen', schnee: 'Schneefall', feuerwerk: 'Feuerwerk', tunnel: 'Tunnel', regenbogen: 'Regenbogen-Wellen', kaleidoskop: 'Kaleidoskop', aquarium: 'Aquarium', lavalampe: 'Lavalampe', baelle: 'Bälle', sanduhr: 'Sanduhr', gewitter: 'Gewitter', labyrinth: 'Labyrinth', wetter: 'Wetter (passend zu HA)', solar: 'Solar (folgt der Leistung)', album: 'Album (Cover-Farben)', wechselnd: 'Wechselnd'};
+const MUSIC_LABEL = {aus: 'Aus', bei_wiedergabe: 'Bei Wiedergabe'};
 
 function writable(obj, key) {
   for (let o = obj; o; o = Object.getPrototypeOf(o)) {
@@ -186,6 +187,8 @@ class MatrixPortalPanel extends HTMLElement {
     view.onchange = () => set({view: view.value});
     const effect = el('select', {}, ...(self._data.effects || []).map(v => el('option', {value: v, textContent: EFFECT_LABEL[v] || v})));
     effect.onchange = () => set({effect: effect.value});
+    const music = el('select', {}, ...(self._data.music_modes || []).map(v => el('option', {value: v, textContent: MUSIC_LABEL[v] || v})));
+    music.onchange = () => set({music: music.value});
     const demo = el('input', {type: 'checkbox'});
     demo.onchange = () => set({demo: demo.checked});
     const pac = el('input', {type: 'number', min: 0, max: 1440, style: 'width:90px'});
@@ -197,6 +200,7 @@ class MatrixPortalPanel extends HTMLElement {
       el('label', {}, 'Kopfzeile', header),
       el('label', {}, 'Ansicht', view),
       el('label', {}, 'Effekt', effect),
+      el('label', {}, 'Musik-Anzeige', music),
       el('label', {}, 'Pac-Man alle X Minuten (0 = aus)', pac),
       el('label', {className: 'check'}, demo, 'Demo-Modus (nicht gespeichert)'));
     const actions = el('div', {className: 'row', style: 'margin-top:10px'},
@@ -216,6 +220,9 @@ class MatrixPortalPanel extends HTMLElement {
       self._datalist(uid + 't', isTemp),
       self._datalist(uid + 'w', s => s.entity_id.startsWith('weather.')),
       self._datalist(uid + 'c', s => s.entity_id.startsWith('calendar.')),
+      self._datalist(uid + 'm', s => s.entity_id.startsWith('media_player.')),
+      self._datalist(uid + 'r', s => s.entity_id.startsWith('sensor.') && ['duration', 'timestamp'].includes(s.attributes.device_class)),
+      self._datalist(uid + 'g', s => s.entity_id.startsWith('sensor.') && s.attributes.unit_of_measurement === '%'),
       self._datalist(uid + 'a', s => !s.entity_id.startsWith('calendar.')));
     const ent = (list, ph) => el('input', {placeholder: ph, maxLength: 63, autocomplete: 'off', list: uid + list});
     const f = {
@@ -224,6 +231,9 @@ class MatrixPortalPanel extends HTMLElement {
       room: ent('t', 'climate.buero'),
       weather: ent('w', 'weather.forecast_home'),
       work_calendar: ent('c', 'calendar.arbeit'),
+      media: ent('m', 'media_player.spotify'),
+      printer: ent('r', 'sensor.drucker_restzeit'),
+      printer_progress: ent('g', 'sensor.drucker_fortschritt'),
       solar_max: el('input', {type: 'number', min: 100, max: 65000}),
       office_max: el('input', {type: 'number', min: 100, max: 65000}),
       blockers: el('input', {maxLength: 63}),
@@ -257,7 +267,8 @@ class MatrixPortalPanel extends HTMLElement {
     save.onclick = () => {
       const config = {
         solar: f.solar.value.trim(), office: f.office.value.trim(), room: f.room.value.trim(),
-        weather: f.weather.value.trim(), work_calendar: f.work_calendar.value.trim(),
+        weather: f.weather.value.trim(), work_calendar: f.work_calendar.value.trim(), media: f.media.value.trim(),
+        printer: f.printer.value.trim(), printer_progress: f.printer_progress.value.trim(),
         calendars: calBoxes.filter(b => b.checked).map(b => b.value),
         info: info.filter(([e]) => e.value.trim()).map(([e, l]) => ({entity: e.value.trim(), label: l.value.trim()})),
         blockers: f.blockers.value, tz: f.tz.value.trim(),
@@ -277,16 +288,25 @@ class MatrixPortalPanel extends HTMLElement {
         el('label', {}, 'Schreibtisch: voller Balken bei W', f.office_max),
         el('label', {}, 'Raumtemperatur (sensor.* oder climate.*)', f.room),
         el('label', {}, 'Wetter (Kopfzeile)', f.weather)),
+      el('h3', {textContent: '3D-Drucker'}),
+      el('div', {className: 'grid'},
+        el('label', {}, 'Restzeit (Dauer in s/min/h oder Zeitpunkt „fertig um“)', f.printer),
+        el('label', {}, 'Fortschritt in % (optional, für den Balken)', f.printer_progress),
+        el('p', {className: 'hint', textContent: 'Dashboard: unterste Zeile links mit Restzeit in Minuten, Balken = verbleibender Anteil. Effekt-Ansichten: während eines Drucks wechselt der Effekt mit einer eigenen Drucker-Seite.'})),
+      el('h3', {textContent: 'Musik'}),
+      el('div', {className: 'grid'},
+        el('label', {}, 'Media-Player (z. B. Spotify)', f.media),
+        el('p', {className: 'hint', textContent: 'Bei Wiedergabe: links das Cover, rechts Titel, Künstler und Fortschritt auf einem Verlauf in den Cover-Farben (abschaltbar unter „Musik-Anzeige“). Effekt „Album“ nutzt dieselben Farben.'})),
       el('h3', {textContent: 'Kalender'}),
       el('div', {className: 'grid'},
         el('label', {}, 'Kalender für die Termine', cals),
         el('div', {},
           el('label', {}, 'Arbeitskalender', f.work_calendar),
-          el('p', {className: 'hint', textContent: 'Ganztägige Kürzel (MA, TD, U …) färben die Wochenleiste: MA grün, TD lila, ohne Kürzel (N) weiß. Letzte Zeile: morgen Büro / Tagdienst.'}),
-          el('label', {}, 'Blocker: Titel enthält eines dieser Wörter (Komma)', f.blockers))),
+          el('p', {className: 'hint', textContent: 'Ganztägige Kürzel (MA, TD, U …) färben die Wochenleiste: MA grün, TD lila, ohne Kürzel (N) weiß.'}),
+          el('label', {}, 'Blocker: Titel enthält eines dieser Wörter (Komma), werden ausgeblendet', f.blockers))),
       el('h3', {textContent: 'Kopfzeile: Entities (Entity / Kurzname, max. 7 Zeichen)'}),
       infoGrid,
-      el('p', {className: 'hint', textContent: 'Erscheinen je nach Kopfzeilen-Modus statt des Datums oder im Wechsel. Ganztägige Termine kommen immer dazu.'}),
+      el('p', {className: 'hint', textContent: 'Erscheinen je nach Kopfzeilen-Modus statt des Datums oder im Wechsel.'}),
       el('h3', {textContent: 'Zeitzone (POSIX)'}),
       el('div', {className: 'row'}, f.tz, tzBtn),
       el('div', {className: 'row', style: 'margin-top:14px'}, save),
@@ -321,9 +341,11 @@ class MatrixPortalPanel extends HTMLElement {
         pwBtn.textContent = pwShown ? 'verbergen' : 'zeigen';
         onBtn.classList.toggle('on', st.on === true);
         offBtn.classList.toggle('on', st.on === false);
-        for (const e of [onBtn, offBtn, bright, design, header, view, effect, demo, pac, ...actions.children]) e.disabled = !d.connected;
+        for (const e of [onBtn, offBtn, bright, design, header, view, effect, music, demo, pac, ...actions.children]) e.disabled = !d.connected;
         if (!busy(view) && st.view) view.value = st.view;
         if (!busy(effect) && st.effect) effect.value = st.effect;
+        if (!busy(music) && st.music) music.value = st.music;
+        music.parentElement.hidden = !st.music;  // ältere Firmware kennt die Musik-Anzeige nicht
         if (!busy(bright) && st.brightness) bright.value = st.brightness;
         if (!busy(design) && st.design) design.value = st.design;
         if (!busy(header) && st.header) header.value = st.header;

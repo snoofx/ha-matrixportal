@@ -89,7 +89,15 @@
           "labyrinth": "Maze",
           "wetter": "Weather (matches HA)",
           "solar": "Solar (follows output)",
+          "album": "Album (cover colors)",
           "wechselnd": "Rotating"
+        }
+      },
+      "music": {
+        "name": "Music display",
+        "state": {
+          "aus": "Off",
+          "bei_wiedergabe": "While playing"
         }
       },
       "saver": {

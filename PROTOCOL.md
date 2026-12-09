@@ -52,7 +52,7 @@ HA                                    Display
 | `type` | Felder |
 |---|---|
 | `hello` | `proto`, `paired`, `mode` (`ha`/`local`), `nonce`, `id` (MAC, 12 Hex), `name`, `version`, `rev`, `protected`, `config`, `watch` |
-| `status` | `on`, `brightness`, `demo`, `design`, `header`, `pac_every`, `strip_on`, `strip_brightness`, `strip_rgb` ([r, g, b]), `strip_count`, `strip_follow`, `view`, `effect`, `saver`, `saver_view`, `saver_from`, `saver_to` (`HH:MM`), `strip_order`, `doorbell_style`, `doorbell_sec`, `rssi`, `heap`, `uptime`, `ip`, `calendar` (1 ok, -1 Fehler, 2 keiner, 0 noch nicht), `events` |
+| `status` | `on`, `brightness`, `demo`, `design`, `header`, `pac_every`, `strip_on`, `strip_brightness`, `strip_rgb` ([r, g, b]), `strip_count`, `strip_follow`, `view`, `effect`, `music`, `saver`, `saver_view`, `saver_from`, `saver_to` (`HH:MM`), `strip_order`, `doorbell_style`, `doorbell_sec`, `rssi`, `heap`, `uptime`, `ip`, `calendar` (1 ok, -1 Fehler, 2 keiner, 0 noch nicht), `events` |
 | `get_calendar` | `id`, `calendars: [{entity, start, end}]` (ISO mit Offset; Arbeitskalender 7 Tage, sonst 1 Tag) |
 | `paired`, `config_saved`, `renamed`, `unpaired` | – |
 | `config_error`, `pair_error` | `message` |
@@ -70,17 +70,20 @@ HA                                    Display
 | `name` | `name` | Hostname (`a-z 0-9 -`, max. 31), Neustart |
 | `welcome` | `ha_version`, `proto` | Ab jetzt laufen Zustände, Befehle, Kalender |
 | `event` | `event.a` | Zustände wie `subscribe_entities`: `{"<entity>": {"s": state, "a": {...}}}` |
-| `set` | `on`, `brightness` (1–255), `demo`, `design`, `header`, `pac_every` (0–1440), `strip_on`, `strip_brightness` (1–255), `strip_rgb` ([r, g, b]), `strip_count` (0–300), `strip_follow`, `view`, `effect`, `saver`, `saver_view`, `saver_from`, `saver_to` (`HH:MM`), `strip_order`, `doorbell_style`, `doorbell_sec` (3–120), alle optional | Laufzeit-Einstellungen, gespeichert (außer `demo`). `strip_*`, `view`, `effect`, `saver*`, `doorbell_*` sind später dazugekommen, ältere Firmware ignoriert sie (HA zeigt die Entities dann als nicht verfügbar). `strip_brightness`/`strip_rgb` schalten den Strip ein, `strip_on` hat Vorrang |
+| `set` | `on`, `brightness` (1–255), `demo`, `design`, `header`, `pac_every` (0–1440), `strip_on`, `strip_brightness` (1–255), `strip_rgb` ([r, g, b]), `strip_count` (0–300), `strip_follow`, `view`, `effect`, `music`, `saver`, `saver_view`, `saver_from`, `saver_to` (`HH:MM`), `strip_order`, `doorbell_style`, `doorbell_sec` (3–120), alle optional | Laufzeit-Einstellungen, gespeichert (außer `demo`). `strip_*`, `view`, `effect`, `music`, `saver*`, `doorbell_*` sind später dazugekommen, ältere Firmware ignoriert sie (HA zeigt die Entities dann als nicht verfügbar). `strip_brightness`/`strip_rgb` schalten den Strip ein, `strip_on` hat Vorrang |
 | `command` | `command`: `restart`, `pacman`, `week`, `week_off`, `identify`, `refresh`, `doorbell`, `doorbell_off` | Aktion |
 | `calendar` | `id`, `entity`, `ok`, `events: [{summary, location, start, end}]` | Termine eines Kalenders |
 | `calendar_end` | `id`, `ok` | Anfrage fertig, Display übernimmt die Liste |
+| `cover` | `entity`, `rgb565`, `palette` | Album-Cover des Media-Players: `rgb565` = Base64 von 64×64 Pixeln RGB565 little endian, zeilenweise (~11 KB), `""` = kein Cover. `palette` = bis 5 kräftige Farben `[r, g, b]` (hellster Kanal 255), häufigste/sattste zuerst. HA schickt es nach `welcome` und bei jedem neuen Cover (`entity_picture` ändert sich), ältere Firmware ignoriert es |
 
 Werte: `view` = `dashboard`, `effekt`, `effekt_tage`, `effekt_laufband`, `effekt_liste`
-(`saver_view` ohne `dashboard`); `effect` = `plasma`, `feuer`, `regen`, `sterne`, `polarlicht`, `lava`, `leben`, `ozean`, `glut`, `gluehwuermchen`, `schnee`, `feuerwerk`, `tunnel`, `regenbogen`, `kaleidoskop`, `aquarium`, `lavalampe`, `baelle`, `sanduhr`, `gewitter`, `labyrinth`, `wetter`, `solar`, `wechselnd`; `saver` = `aus`, `zeitfenster`, `keine_termine`, `beides`; `doorbell_style` = `wellen` (Vollbild), `rahmen` (blinkender Rahmen über der Anzeige), `blitz` (3× hell, fest ~1,5 s; `doorbell_sec` gilt nur für die anderen); `strip_order` = `rgb`, `grb`, `brg`, `rbg`, `gbr`, `bgr`.
+(`saver_view` ohne `dashboard`); `effect` = `plasma`, `feuer`, `regen`, `sterne`, `polarlicht`, `lava`, `leben`, `ozean`, `glut`, `gluehwuermchen`, `schnee`, `feuerwerk`, `tunnel`, `regenbogen`, `kaleidoskop`, `aquarium`, `lavalampe`, `baelle`, `sanduhr`, `gewitter`, `labyrinth`, `wetter`, `solar`, `album`, `wechselnd`; `music` = `aus`, `bei_wiedergabe`; `saver` = `aus`, `zeitfenster`, `keine_termine`, `beides`; `doorbell_style` = `wellen` (Vollbild), `rahmen` (blinkender Rahmen über der Anzeige), `blitz` (3× hell, fest ~1,5 s; `doorbell_sec` gilt nur für die anderen); `strip_order` = `rgb`, `grb`, `brg`, `rbg`, `gbr`, `bgr`.
 
 Weitergereichte Attribute: `unit_of_measurement`, `current_temperature`, `hvac_action`,
-`temperature`. Beim Wetter zusätzlich `forecast_high`, `forecast_low` (heute, aus
-`weather.get_forecasts`, alle 30 min). Unbekannte Entity: `"s": "unavailable"`.
+`temperature`, `media_title`, `media_artist`, `media_duration`, `media_position`. Beim Wetter zusätzlich
+`forecast_high`, `forecast_low` (heute, aus `weather.get_forecasts`, alle 30 min). Beim Media-Player
+(`media`) zusätzlich `pos_at` (`media_position_updated_at` als Epoch-Sekunden; das Display rechnet die
+Position bei Wiedergabe weiter) und `spotify` (bool: Inhalt `spotify:…`, App oder Entity Spotify). Unbekannte Entity: `"s": "unavailable"`.
 
 HA liest nur Kalender, die in der Konfiguration des Displays stehen; andere bekommen `ok: false`.
 
@@ -88,11 +91,16 @@ HA liest nur Kalender, die in der Konfiguration des Displays stehen; andere beko
 
 ```json
 {"solar": "sensor.pv", "office": "sensor.desk", "room": "climate.buero", "weather": "weather.home",
- "calendars": ["calendar.familie"], "work_calendar": "calendar.arbeit",
+ "calendars": ["calendar.familie"], "work_calendar": "calendar.arbeit", "media": "media_player.spotify",
+ "printer": "sensor.drucker_restzeit", "printer_progress": "sensor.drucker_fortschritt",
  "info": [{"entity": "sensor.bad_feuchte", "label": "Bad"}],
  "blockers": "Blocker,Block,Fokus,Focus", "tz": "CET-1CEST,M3.5.0,M10.5.0/3",
  "solar_max": 800, "office_max": 400}
 ```
+
+`printer`: Restzeit des 3D-Druckers als Zahl mit `unit_of_measurement` `s`/`min`/`h`/`d` (ohne Einheit:
+Minuten), `H:MM:SS` oder Zeitpunkt (ISO, „fertig um“). `printer_progress`: Fortschritt in % (optional).
+Beide `sensor.*`, beide stehen in `watch`.
 
 Grenzen (Firmware `state.h`): Entity ≤ 63 Zeichen, Kalender zusammen ≤ 159, `info` ≤ 4 Einträge,
 Kurzname ≤ 7 Byte, `blockers` und `tz` ≤ 63. `rev` = erste 12 Hex-Zeichen von SHA-1 über das
