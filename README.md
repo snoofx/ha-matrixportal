@@ -5,7 +5,7 @@ per mDNS, koppelt sich, liefert Zustände und Termine und bietet Entities zur St
 
 - Admin-Panel „MatrixPortal“ in der Seitenleiste (nur Admins): Konfiguration und Steuerung.
 - Entities: Anzeige (Licht: an/aus, Helligkeit), Design, Kopfzeile, Demo-Modus, Pac-Man-Intervall,
-  Neustart, Identifizieren, Pac-Man, Wochenübersicht, Kalender neu laden, Diagnose-Sensoren, Firmware-Update.
+  Neustart, Identifizieren, Pac-Man, Pixelregen, Wochenübersicht, Kalender neu laden, Diagnose-Sensoren, Firmware-Update.
 - Kein Token auf dem Display, Web-UI und OTA mit Passwort aus HA.
 - Protokoll: [PROTOCOL.md](PROTOCOL.md).
 

@@ -1,4 +1,4 @@
-"""Buttons: restart, identify, Pac-Man, week overview, reload calendars, doorbell."""
+"""Buttons: restart, identify, Pac-Man, pixel rain, week overview, reload calendars, doorbell."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ BUTTONS = (
     ("restart", "restart", ButtonDeviceClass.RESTART, EntityCategory.CONFIG, None),
     ("identify", "identify", ButtonDeviceClass.IDENTIFY, EntityCategory.DIAGNOSTIC, None),
     ("pacman", "pacman", None, None, "mdi:pac-man"),
+    ("pixel_rain", "pixel_rain", None, None, "mdi:weather-pouring"),
     ("week", "week", None, None, "mdi:calendar-week"),
     ("refresh", "refresh", None, EntityCategory.DIAGNOSTIC, "mdi:calendar-refresh"),
     # For automations: doorbell rings -> press. Shown 30 s, a key on the display ends it.

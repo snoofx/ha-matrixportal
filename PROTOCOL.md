@@ -71,7 +71,7 @@ HA                                    Display
 | `welcome` | `ha_version`, `proto` | Ab jetzt laufen Zustände, Befehle, Kalender |
 | `event` | `event.a` | Zustände wie `subscribe_entities`: `{"<entity>": {"s": state, "a": {...}}}` |
 | `set` | `on`, `brightness` (1–255), `demo`, `design`, `header`, `pac_every` (0–1440), `strip_on`, `strip_brightness` (1–255), `strip_rgb` ([r, g, b]), `strip_count` (0–300), `strip_follow`, `view`, `effect`, `music`, `saver`, `saver_view`, `saver_from`, `saver_to` (`HH:MM`), `strip_order`, `doorbell_style`, `doorbell_sec` (3–120), alle optional | Laufzeit-Einstellungen, gespeichert (außer `demo`). `strip_*`, `view`, `effect`, `music`, `saver*`, `doorbell_*` sind später dazugekommen, ältere Firmware ignoriert sie (HA zeigt die Entities dann als nicht verfügbar). `strip_brightness`/`strip_rgb` schalten den Strip ein, `strip_on` hat Vorrang |
-| `command` | `command`: `restart`, `pacman`, `week`, `week_off`, `identify`, `refresh`, `doorbell`, `doorbell_off` | Aktion |
+| `command` | `command`: `restart`, `pacman`, `pixel_rain`, `week`, `week_off`, `identify`, `refresh`, `doorbell`, `doorbell_off` | Aktion |
 | `calendar` | `id`, `entity`, `ok`, `events: [{summary, location, start, end}]` | Termine eines Kalenders |
 | `calendar_end` | `id`, `ok` | Anfrage fertig, Display übernimmt die Liste |
 | `cover` | `entity`, `rgb565`, `palette` | Album-Cover des Media-Players: `rgb565` = Base64 von 64×64 Pixeln RGB565 little endian, zeilenweise (~11 KB), `""` = kein Cover. `palette` = bis 5 kräftige Farben `[r, g, b]` (hellster Kanal 255), häufigste/sattste zuerst. HA schickt es nach `welcome` und bei jedem neuen Cover (`entity_picture` ändert sich), ältere Firmware ignoriert es |

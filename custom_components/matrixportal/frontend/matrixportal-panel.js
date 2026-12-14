@@ -205,6 +205,7 @@ class MatrixPortalPanel extends HTMLElement {
       el('label', {className: 'check'}, demo, 'Demo-Modus (nicht gespeichert)'));
     const actions = el('div', {className: 'row', style: 'margin-top:10px'},
       el('button', {className: 'b', textContent: 'Pac-Man jetzt', onclick: () => cmd('pacman')}),
+      el('button', {className: 'b', textContent: 'Pixelregen jetzt', onclick: () => cmd('pixel_rain')}),
       el('button', {className: 'b', textContent: 'Wochenübersicht', onclick: () => cmd('week')}),
       el('button', {className: 'b', textContent: 'Identifizieren', onclick: () => cmd('identify', 'Das Display zeigt 15 s Name und IP.')}),
       el('button', {className: 'b', textContent: 'Kalender neu laden', onclick: () => cmd('refresh', 'Kalender werden neu geladen.')}),

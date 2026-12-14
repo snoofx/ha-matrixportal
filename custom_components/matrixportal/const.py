@@ -68,7 +68,7 @@ EFFECTS = (
 SAVER_MODES = ("aus", "zeitfenster", "keine_termine", "beides")
 # Music view (cover, title, progress) while the media player plays
 MUSIC_MODES = ("aus", "bei_wiedergabe")
-COMMANDS = ("restart", "pacman", "week", "week_off", "identify", "refresh", "doorbell", "doorbell_off")
+COMMANDS = ("restart", "pacman", "pixel_rain", "week", "week_off", "identify", "refresh", "doorbell", "doorbell_off")
 
 PASSWORD_LENGTH = 16
 

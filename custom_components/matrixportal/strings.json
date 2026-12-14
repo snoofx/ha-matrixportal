@@ -167,6 +167,9 @@
       "pacman": {
         "name": "Pac-Man now"
       },
+      "pixel_rain": {
+        "name": "Pixel rain now"
+      },
       "week": {
         "name": "Show week overview"
       },
